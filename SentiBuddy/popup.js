@@ -24,6 +24,8 @@ function setLoading() {
 
 let devData;
 let data;
+let clientSearchQuery = '';
+let devSearchQuery = '';
 let clientTableSchema;
 let devTableSchema;
 const SAFE_URL_PROTOCOLS = ['https:'];
@@ -334,8 +336,8 @@ async function fetchClientData() {
       configureTableSchemas();
     }
 
-    renderTable(data);
-    renderDevTable(devData);
+    applyClientFilter();
+    applyDevFilter();
   }
   
 // Search whatever columns the table shows (field names come from the config, so nothing is
@@ -349,15 +351,23 @@ function rowMatchesQuery(row, columns, query) {
   return values.some(v => v != null && String(v).toLowerCase().includes(query));
 }
 
+function applyClientFilter() {
+  renderTable(getArrayOrEmpty(data).filter(item => rowMatchesQuery(item, clientTableSchema || [], clientSearchQuery)));
+}
+
+function applyDevFilter() {
+  renderDevTable(getArrayOrEmpty(devData).filter(item => rowMatchesQuery(item, devTableSchema || [], devSearchQuery)));
+}
+
 document.getElementById("searchBox").addEventListener("input", function () {
-  const query = this.value.trim().toLowerCase();
-  renderTable(getArrayOrEmpty(data).filter(item => rowMatchesQuery(item, clientTableSchema || [], query)));
+  clientSearchQuery = this.value.trim().toLowerCase();
+  applyClientFilter();
 });
 
 
 document.getElementById("devSearchBox").addEventListener("input", function () {
-  const query = this.value.trim().toLowerCase();
-  renderDevTable(getArrayOrEmpty(devData).filter(item => rowMatchesQuery(item, devTableSchema || [], query)));
+  devSearchQuery = this.value.trim().toLowerCase();
+  applyDevFilter();
 });
 
 document.getElementById("revealBtn").addEventListener("click", function () {
